@@ -1,0 +1,38 @@
+{
+  "bundleid": "net.local.speedtest-alfred.ui",
+  "log": { "level": "info", "internal": true },
+  "window": {
+    "title": "Speedtest",
+    "padding": 0,
+    "size": { "width": 1020, "height": 550 },
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "events": [
+        { "triggers": ["launched"], "action": { "type": "script", "src": "scripts/start", "async": true } },
+        { "triggers": ["quit"], "action": { "type": "script", "src": "scripts/stop" } }
+      ],
+      "shortcuts": [
+        { "shortcut": "⌘R", "action": { "type": "script", "src": "scripts/start", "async": true } },
+        { "shortcut": "↩", "action": { "type": "script", "src": "scripts/act", "args": "open", "async": true } },
+        { "shortcut": "⌘C", "action": { "type": "script", "src": "scripts/act", "args": "copy", "async": true } }
+      ],
+      "components": [
+        {
+          "type": "webkitview",
+          "id": "web",
+          "src": "speed.html",
+          "constraints": { "region": "centre" }
+        },
+        {
+          "type": "label",
+          "text": "↩ Open result    ⌘R Run again    ⌘C Copy summary",
+          "font": { "size": 11 },
+          "colour": "secondaryLabelColor",
+          "textalign": "right",
+          "constraints": { "region": "bottom", "insets": { "top": 4, "right": 16, "bottom": 8 } }
+        }
+      ]
+    }
+  }
+}

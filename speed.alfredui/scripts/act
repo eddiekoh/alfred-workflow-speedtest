@@ -1,0 +1,5 @@
+#!/bin/bash
+# act open | act copy: act on the last finished result.
+here="$(cd "$(dirname "$0")" && pwd)"
+data="${alfred_workflow_data:-$HOME/Library/Application Support/Alfred/Workflow Data/net.local.speedtest-alfred}"
+exec /usr/bin/osascript -l JavaScript "$here/act.js" "$1" "$data/result.json"

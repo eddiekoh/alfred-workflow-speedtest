@@ -1,0 +1,10 @@
+#!/bin/bash
+# Stop a running speed test (and its CLI child process).
+data="${alfred_workflow_data:-$HOME/Library/Application Support/Alfred/Workflow Data/net.local.speedtest-alfred}"
+pidf="$data/runner.pid"
+if [ -f "$pidf" ]; then
+  pid=$(cat "$pidf")
+  kill "$pid" 2>/dev/null
+  rm -f "$pidf"
+fi
+exit 0

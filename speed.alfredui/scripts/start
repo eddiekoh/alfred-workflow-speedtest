@@ -1,0 +1,11 @@
+#!/bin/bash
+# Start (or restart) a speed test in the background. Returns immediately.
+here="$(cd "$(dirname "$0")" && pwd)"
+ui="$(dirname "$here")"
+data="${alfred_workflow_data:-$HOME/Library/Application Support/Alfred/Workflow Data/net.local.speedtest-alfred}"
+mkdir -p "$data"
+"$here/stop"
+printf 'EV.push({type:"begin"});\n' > "$ui/events.js"
+nohup /bin/bash "$here/runner" "$ui" "$data" >"$data/runner.log" 2>&1 </dev/null &
+disown 2>/dev/null
+exit 0

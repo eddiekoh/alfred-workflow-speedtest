@@ -1,0 +1,75 @@
+#!/bin/bash
+# Runs the Ookla speedtest CLI and appends each JSON progress line to events.js
+# (as "EV.push({...});"), which speed.html polls.
+ui="$1"; data="$2"
+ev="$ui/events.js"
+echo $$ > "$data/runner.pid"
+rid=$(date +%s)
+printf 'EV.push({type:"begin",id:%s});\n' "$rid" > "$ev"
+trap 'pkill -P $$ 2>/dev/null; exit 143' TERM INT
+
+emit() { printf '%s\n' "$1" >> "$ev"; }
+json_escape() { tr '\n\r\t' '   ' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+CLI_VERSION="1.2.0"
+CLI_URL="https://install.speedtest.net/app/cli/ookla-speedtest-${CLI_VERSION}-macosx-universal.tgz"
+CLI_SHA="c9f8192149ebc88f8699998cecab1ce144144045907ece6f53cf50877f4de66f"
+
+bin="$SPEEDTEST_BIN"
+if [ -z "$bin" ]; then
+  for c in "$data/speedtest" /opt/homebrew/bin/speedtest /usr/local/bin/speedtest; do
+    if [ -x "$c" ] && "$c" --version 2>/dev/null | grep -qi ookla; then bin="$c"; break; fi
+  done
+fi
+
+if [ -z "$bin" ]; then
+  emit 'EV.push({type:"install",msg:"Downloading the Speedtest CLI (one time)…"});'
+  tmp=$(mktemp -d)
+  ok=0
+  if curl -fsSL --max-time 180 -o "$tmp/cli.tgz" "$CLI_URL" \
+     && [ "$(shasum -a 256 "$tmp/cli.tgz" | cut -d' ' -f1)" = "$CLI_SHA" ] \
+     && tar -xzf "$tmp/cli.tgz" -C "$tmp" speedtest; then
+    mv "$tmp/speedtest" "$data/speedtest" && chmod 755 "$data/speedtest" && bin="$data/speedtest" && ok=1
+  fi
+  rm -rf "$tmp"
+  if [ "$ok" != 1 ]; then
+    emit 'EV.push({type:"fail",msg:"Could not install the Speedtest CLI (download failed or checksum mismatch). Check your connection."});'
+    rm -f "$data/runner.pid"; exit 1
+  fi
+fi
+
+: > "$data/result.json"
+errf="$data/stderr.txt"; : > "$errf"
+# events.js only ever holds the newest line of each event type, rewritten atomically,
+# so the page can re-read it cheaply and never sees a half-written file.
+L_start=""; L_ping=""; L_dl=""; L_ul=""; L_res=""
+write_state() {
+  {
+    printf 'EV.push({type:"begin",id:%s});\n' "$rid"
+    [ -n "$L_start" ] && printf 'EV.push(%s);\n' "$L_start"
+    [ -n "$L_ping" ] && printf 'EV.push(%s);\n' "$L_ping"
+    [ -n "$L_dl" ] && printf 'EV.push(%s);\n' "$L_dl"
+    [ -n "$L_ul" ] && printf 'EV.push(%s);\n' "$L_ul"
+    [ -n "$L_res" ] && printf 'EV.push(%s);\n' "$L_res"
+    true
+  } > "$ev.tmp" && mv "$ev.tmp" "$ev"
+}
+"$bin" --format json --progress --accept-license --accept-gdpr 2>"$errf" | while IFS= read -r line; do
+  case "$line" in
+    *'"type":"testStart"'*) L_start="$line";;
+    *'"type":"ping"'*)      L_ping="$line";;
+    *'"type":"download"'*)  L_dl="$line";;
+    *'"type":"upload"'*)    L_ul="$line";;
+    *'"type":"result"'*)    L_res="$line"; printf '%s\n' "$line" > "$data/result.json";;
+    *) continue;;
+  esac
+  write_state
+done
+code=${PIPESTATUS[0]}
+if [ "$code" != 0 ]; then
+  msg=$(head -c 800 "$errf" | json_escape)
+  emit "EV.push({type:\"fail\",code:$code,msg:\"$msg\"});"
+else
+  emit 'EV.push({type:"end"});'
+fi
+rm -f "$data/runner.pid"
