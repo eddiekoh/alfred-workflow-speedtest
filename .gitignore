@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 *.alfredworkflow
 dist/
+speed.alfredui/events.js
+speed.alfredui/events.js.tmp
