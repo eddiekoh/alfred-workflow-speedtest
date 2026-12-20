@@ -1,5 +1,6 @@
 {
   "bundleid": "net.local.speedtest-alfred.ui",
+  "iconpath": "../icon.png",
   "log": { "level": "info", "internal": true },
   "window": {
     "title": "Speedtest",
