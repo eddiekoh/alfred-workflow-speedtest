@@ -4,6 +4,8 @@
   "window": {
     "title": "Speedtest",
     "padding": 0,
+    "frameautosave": true,
+    "fullscreenable": false,
     "size": { "width": 1020, "height": 550 },
     "root": {
       "type": "view",
