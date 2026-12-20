@@ -41,9 +41,9 @@ const fmt=v=>v>=100?v.toFixed(1):v.toFixed(2);
 function makeGauge(id,color){
  const svg=$(id);let t='';
  TICKS.forEach((v,i)=>{const d=START+SWEEP*i/(TICKS.length-1),[x,y]=pol(R+18,d);t+=`<text class="tick" x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle">${v}</text>`});
- svg.innerHTML=`<path d="${arc(R,START,START+SWEEP)}" fill="none" stroke="var(--track)" stroke-width="16" stroke-linecap="round"/>
- <path class="fill" d="" fill="none" stroke="${color}" stroke-width="16" stroke-linecap="round" style="display:none"/>
- <circle class="knob" r="9" fill="#fff" stroke="${color}" stroke-width="3" style="display:none"/>${t}
+ svg.innerHTML=`<path d="${arc(R,START,START+SWEEP)}" fill="none" stroke="var(--track)" stroke-width="9" stroke-linecap="round"/>
+ <path class="fill" d="" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" style="display:none"/>
+ <circle class="knob" r="7" fill="#fff" stroke="${color}" stroke-width="2.5" style="display:none"/>${t}
  <text class="val" x="150" y="132" text-anchor="middle" font-size="40" font-weight="700">—</text>
  <text x="150" y="152" text-anchor="middle" class="tick" style="font-size:15px">Mbps</text>
  <text class="lbl" x="150" y="206" text-anchor="middle" font-size="14" font-weight="600"></text>`;
